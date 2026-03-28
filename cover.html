@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlideWeaver - Project Cover</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-tertiary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --text-muted: #555555;
+            --text-accent: #ff6b35;
+            --border-primary: #333333;
+            --border-secondary: #222222;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Scanlines Effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.03) 0px,
+                rgba(0, 0, 0, 0.03) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+        }
+
+        /* Grid Overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            background-image: 
+                linear-gradient(rgba(255, 107, 53, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 53, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 48px;
+            border-bottom: 1px solid var(--border-secondary);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .logo-bracket {
+            color: var(--text-accent);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .version {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 48px;
+            position: relative;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            max-width: 900px;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid var(--text-accent);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--text-accent);
+            letter-spacing: 2px;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .hero-title {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: 8px;
+            margin-bottom: 24px;
+            position: relative;
+            animation: fadeInUp 0.6s ease 0.1s forwards;
+            opacity: 0;
+        }
+
+        .hero-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 3px;
+            background: var(--text-accent);
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 48px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeInUp 0.6s ease 0.2s forwards;
+            opacity: 0;
+        }
+
+        /* Feature Cards */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 48px;
+            animation: fadeInUp 0.6s ease 0.3s forwards;
+            opacity: 0;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 4px;
+            padding: 24px;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--text-accent);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .feature-title {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .feature-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Tech Stack */
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 48px;
+            animation: fadeInUp 0.6s ease 0.4s forwards;
+            opacity: 0;
+        }
+
+        .tech-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .tech-item::before {
+            content: '>';
+            color: var(--text-accent);
+        }
+
+        /* CTA Button */
+        .cta {
+            animation: fadeInUp 0.6s ease 0.5s forwards;
+            opacity: 0;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 32px;
+            background: var(--text-accent);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cta-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Preview Window */
+        .preview-window {
+            position: absolute;
+            right: 48px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 320px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: 4px;
+            overflow: hidden;
+            opacity: 0;
+            animation: slideInRight 0.8s ease 0.6s forwards;
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-secondary);
+        }
+
+        .preview-btn {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .preview-btn:nth-child(1) { background: #ff5f56; }
+        .preview-btn:nth-child(2) { background: #ffbd2e; }
+        .preview-btn:nth-child(3) { background: #27c93f; }
+
+        .preview-title {
+            margin-left: 8px;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .preview-body {
+            padding: 20px;
+        }
+
+        .preview-slide {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-secondary);
+            border-radius: 4px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .preview-slide-num {
+            font-size: 9px;
+            color: var(--text-accent);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .preview-slide-title {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .preview-slide-points {
+            list-style: none;
+        }
+
+        .preview-slide-points li {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            padding-left: 12px;
+            position: relative;
+        }
+
+        .preview-slide-points li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--text-accent);
+            font-size: 8px;
+        }
+
+        /* Footer */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 48px;
+            border-top: 1px solid var(--border-secondary);
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .footer-center {
+            color: var(--text-accent);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translate(50px, -50%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(0, -50%);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .preview-window {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 24px;
+            }
+
+            .hero-title {
+                font-size: 36px;
+                letter-spacing: 4px;
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+
+            .tech-stack {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div class="grid-overlay"></div>
+
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-bracket">[</span>
+                <span>SLIDEWEAVER</span>
+                <span class="logo-bracket">]</span>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span>SYSTEM READY</span>
+            </div>
+        </div>
+        <span class="version">v1.0.0</span>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <div class="hero-badge">
+                <span>◆</span>
+                <span>AI-POWERED DOCUMENT CONVERTER</span>
+            </div>
+            
+            <h1 class="hero-title">SLIDEWEAVER</h1>
+            
+            <p class="hero-subtitle">
+                将任意文档瞬间转化为精美幻灯片<br>
+                AI 自动提炼核心观点、生成结构化内容<br>
+                让知识分享变得简单而专业
+            </p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <div class="feature-title">AI 智能解析</div>
+                    <div class="feature-desc">阿里云 Qwen 大模型自动提取核心观点</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <div class="feature-title">多格式支持</div>
+                    <div class="feature-desc">支持 TXT、Markdown 等文档格式</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <div class="feature-title">多种风格</div>
+                    <div class="feature-desc">工业科技 / 极简 / 教育三种主题</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">一键体验</div>
+                    <div class="feature-desc">内置示例文档，无需准备即可体验</div>
+                </div>
+            </div>
+
+            <div class="tech-stack">
+                <span class="tech-item">Node.js</span>
+                <span class="tech-item">Express</span>
+                <span class="tech-item">Qwen AI</span>
+                <span class="tech-item">HTML5</span>
+                <span class="tech-item">CSS3</span>
+            </div>
+
+            <div class="cta">
+                <a href="http://localhost:3000" class="cta-btn">
+                    <span>▶</span>
+                    <span>LAUNCH APPLICATION</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Preview Window -->
+        <div class="preview-window">
+            <div class="preview-header">
+                <span class="preview-btn"></span>
+                <span class="preview-btn"></span>
+                <span class="preview-btn"></span>
+                <span class="preview-title">preview.exe</span>
+            </div>
+            <div class="preview-body">
+                <div class="preview-slide">
+                    <div class="preview-slide-num">SLIDE_01</div>
+                    <div class="preview-slide-title">什么是人工智能</div>
+                    <ul class="preview-slide-points">
+                        <li>计算机科学分支</li>
+                        <li>模拟人类智能</li>
+                        <li>学习推理决策</li>
+                    </ul>
+                </div>
+                <div class="preview-slide">
+                    <div class="preview-slide-num">SLIDE_02</div>
+                    <div class="preview-slide-title">机器学习基础</div>
+                    <ul class="preview-slide-points">
+                        <li>监督学习模式</li>
+                        <li>无监督发现</li>
+                        <li>强化学习策略</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-left">DOC2PPT SYSTEM</div>
+        <div class="footer-center">POWERED BY TRAE</div>
+        <div class="footer-right">INDUSTRIAL EDITION</div>
+    </footer>
+</body>
+</html>

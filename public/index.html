@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOC2PPT // 文档转换系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="scanlines"></div>
+    <div class="grid-overlay"></div>
+    
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-bracket">[</span>
+                <span class="logo-text">DOC2PPT</span>
+                <span class="logo-bracket">]</span>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">SYSTEM READY</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <span class="version">v1.0.0</span>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Upload Section -->
+        <section id="upload-section" class="section active">
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-title">input_handler.exe</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="command-line">
+                        <span class="prompt">$</span>
+                        <span class="command">等待文档输入...</span>
+                    </div>
+
+                    <!-- Style Selector -->
+                    <div class="style-selector">
+                        <span class="selector-label">STYLE:</span>
+                        <div class="style-options">
+                            <button class="style-btn active" data-style="industrial">
+                                <span class="style-indicator">■</span>
+                                <span>INDUSTRIAL</span>
+                            </button>
+                            <button class="style-btn" data-style="minimal">
+                                <span class="style-indicator">□</span>
+                                <span>MINIMAL</span>
+                            </button>
+                            <button class="style-btn" data-style="educational">
+                                <span class="style-indicator">◆</span>
+                                <span>EDU</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="file-input" accept=".txt,.md,.markdown" hidden>
+                        <div class="upload-content">
+                            <div class="upload-icon">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <p class="upload-text">DROP FILE OR CLICK TO SELECT</p>
+                            <p class="upload-hint">SUPPORTED: .TXT .MD .MARKDOWN</p>
+                        </div>
+                        <div class="upload-border"></div>
+                    </div>
+
+                    <!-- Quick Demo Button -->
+                    <button id="demo-btn" class="demo-btn">
+                        <span class="btn-icon">⚡</span>
+                        <span class="btn-text">TRY DEMO (AI INTRO)</span>
+                    </button>
+
+                    <div class="file-info" id="file-info" style="display: none;">
+                        <span class="file-label">FILE:</span>
+                        <span class="file-name" id="file-name"></span>
+                        <span class="file-status" id="file-status">[READY]</span>
+                    </div>
+
+                    <button id="convert-btn" class="execute-btn" disabled>
+                        <span class="btn-icon">▶</span>
+                        <span class="btn-text">EXECUTE CONVERSION</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Section -->
+        <section id="loading-section" class="section">
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-title">processing.exe</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="processing-log">
+                        <div class="log-entry">
+                            <span class="timestamp">[00:00:01]</span>
+                            <span class="log-msg">Initializing AI model...</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="timestamp">[00:00:02]</span>
+                            <span class="log-msg">Analyzing document structure...</span>
+                        </div>
+                        <div class="log-entry">
+                            <span class="timestamp">[00:00:03]</span>
+                            <span class="log-msg">Generating slide content...</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="processing-status">
+                        <span class="spinner"></span>
+                        <span>PROCESSING...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Section -->
+        <section id="error-section" class="section">
+            <div class="terminal-window error">
+                <div class="terminal-header">
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-btn"></span>
+                    <span class="terminal-title">error_handler.exe</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="error-display">
+                        <div class="error-code">ERR_001</div>
+                        <div class="error-message" id="error-message"></div>
+                    </div>
+                    <button class="execute-btn secondary" onclick="resetApp()">
+                        <span class="btn-icon">↺</span>
+                        <span class="btn-text">RETRY</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Presentation Section -->
+        <section id="presentation-section" class="section">
+            <div class="presentation-interface">
+                <div class="slide-viewport">
+                    <div class="slide-counter">
+                        <span id="current-slide">01</span>
+                        <span class="counter-separator">/</span>
+                        <span id="total-slides">10</span>
+                    </div>
+                    
+                    <div class="slides-container" id="slides-container">
+                        <!-- Slides will be inserted here -->
+                    </div>
+
+                    <div class="slide-controls">
+                        <button id="prev-btn" class="control-btn" disabled>
+                            <span class="control-icon">◀</span>
+                            <span>PREV</span>
+                        </button>
+                        
+                        <div class="slide-progress">
+                            <div class="progress-track">
+                                <div class="progress-indicator" id="slide-progress"></div>
+                            </div>
+                        </div>
+                        
+                        <button id="next-btn" class="control-btn">
+                            <span>NEXT</span>
+                            <span class="control-icon">▶</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="side-panel">
+                    <div class="panel-section summary-section">
+                        <h3 class="panel-title">// SUMMARY</h3>
+                        <div class="summary-content" id="summary-content">
+                            Select a slide to view summary
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h3 class="panel-title">// NOTES</h3>
+                        <div class="notes-content" id="notes-content">
+                            Select a slide to view notes
+                        </div>
+                    </div>
+
+                    <div class="panel-section example-section">
+                        <h3 class="panel-title">// EXAMPLE</h3>
+                        <div class="example-content" id="example-content">
+                            Select a slide to view example
+                        </div>
+                    </div>
+
+                    <div class="panel-actions">
+                        <button class="panel-btn" id="regenerate-btn">
+                            <span>[↺ REGENERATE]</span>
+                        </button>
+                        <button class="panel-btn" onclick="exportJSON()">
+                            <span>[⬇ EXPORT JSON]</span>
+                        </button>
+                        <button class="panel-btn" onclick="copyContent()">
+                            <span>[⎘ COPY]</span>
+                        </button>
+                        <button class="panel-btn" onclick="toggleFullscreen()">
+                            <span>[FULLSCREEN]</span>
+                        </button>
+                        <button class="panel-btn" onclick="resetApp()">
+                            <span>[NEW DOC]</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-left">
+            <span class="footer-text">DOC2PPT SYSTEM</span>
+        </div>
+        <div class="footer-center">
+            <span class="footer-text">POWERED BY TRAE</span>
+        </div>
+        <div class="footer-right">
+            <span class="footer-text">INDUSTRIAL EDITION</span>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
